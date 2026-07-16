@@ -111,7 +111,11 @@ async function hardenPrivatePath(targetPath: string, directory: boolean): Promis
       "}",
     ].join(";");
     await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
-  } catch {
+  } catch (error) {
+    if (process.env.HOLDOUT_WITNESS_DEBUG_ACL === "1") {
+      const candidate = error as { code?: unknown; message?: unknown; stderr?: unknown; stdout?: unknown };
+      console.error(JSON.stringify({ stage: "windows-acl-hardening", code: candidate.code, message: candidate.message, stderr: candidate.stderr, stdout: candidate.stdout }));
+    }
     throw new SecureIoError("windows-acl-hardening-failed");
   }
   await verifyPrivateWindowsPath(targetPath, directory, sid);
