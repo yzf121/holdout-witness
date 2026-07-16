@@ -61,6 +61,7 @@ async function verifyPrivateWindowsAcl(targetPath: string, sid: string, director
   const script = [
     "& {",
     "$ErrorActionPreference='Stop'",
+    "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop",
     "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
     "$acl=Get-Acl -LiteralPath $targetPath",
     "$rules=@($acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]) | ForEach-Object { [pscustomobject]@{ Sid=$_.IdentityReference.Value; Type=$_.AccessControlType.ToString(); FullControl=($_.FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl); Inherited=$_.IsInherited; InheritanceFlags=[int]$_.InheritanceFlags; PropagationFlags=[int]$_.PropagationFlags } })",
@@ -94,6 +95,7 @@ async function hardenPrivatePath(targetPath: string, directory: boolean): Promis
     const script = [
       "& {",
       "$ErrorActionPreference='Stop'",
+      "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop",
       "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
       "$ownerSid=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_OWNER_SID','Process')",
       "$acl=Get-Acl -LiteralPath $targetPath",
