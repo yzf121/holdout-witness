@@ -98,7 +98,7 @@ import {
 } from "./types.js";
 
 interface ProjectionDescriptor { keys: string[]; pointers: string[]; mode: "raw" | "normalized" | "typed-string" | "typed-integer" | "answer-text" | "near-text"; protectedSide: boolean }
-interface ProjectionPlan { descriptors: Map<string, ProjectionDescriptor[]>; overLimitArtifacts: Set<string> }
+interface ProjectionPlan { descriptors: Map<string, ProjectionDescriptor[]>; overLimitArtifacts: Set<string>; overFanoutArtifacts: Set<string> }
 interface ProjectionValue { values: JsonValue[]; comparable: boolean; canonicalKey: string; workBytes: number }
 interface ProjectedRecord { ordinal: number; projections: Record<string, ProjectionValue> }
 interface LoadedArtifact { spec: ArtifactSpec; records: ProjectedRecord[]; bytes: number; recordCount: number; digest: Digest; projectedBytes: number; projectionWorkBytes: number; dev: string; ino: string; realPath: string }
@@ -115,6 +115,7 @@ function reason(code: string, artifactId: string | null = null, recordOrdinal: n
 function nowIso(): string { return new Date().toISOString(); }
 const MAX_NORMALIZED_CODE_POINTS = 16_384;
 const MAX_UNIQUE_SEMANTIC_DESCRIPTORS = 256;
+const MAX_PROJECTION_KEYS_PER_ARTIFACT = 256;
 const MAX_SINGLE_PROJECTION_BYTES = 4 * 1024 * 1024;
 function assertMonotonic(startedAt: string, finishedAt: string): void {
   if (Date.parse(finishedAt) < Date.parse(startedAt)) throw new ContractError("clock-rollback-detected");
@@ -145,8 +146,9 @@ async function readPrivateKey(filePath: string): Promise<ReturnType<typeof loadP
 
 function projectionKey(side: "exposure" | "protected", edgeId: string, check: CheckSpec): string { return `${side}:${edgeId}:${check.id}`; }
 function descriptorsFor(manifest: Manifest): ProjectionPlan {
-  const output = new Map<string, ProjectionDescriptor[]>(); const bySemanticKey = new Map<string, Map<string, ProjectionDescriptor>>(); const overLimitArtifacts = new Set<string>();
+  const output = new Map<string, ProjectionDescriptor[]>(); const bySemanticKey = new Map<string, Map<string, ProjectionDescriptor>>(); const keyCounts = new Map<string, number>(); const overLimitArtifacts = new Set<string>(); const overFanoutArtifacts = new Set<string>();
   const add = (artifactId: string, key: string, descriptor: Omit<ProjectionDescriptor, "keys">): void => {
+    const keyCount = (keyCounts.get(artifactId) ?? 0) + 1; keyCounts.set(artifactId, keyCount); if (keyCount > MAX_PROJECTION_KEYS_PER_ARTIFACT) { overFanoutArtifacts.add(artifactId); return; }
     const current = output.get(artifactId) ?? [];
     const semanticKey = canonicalJson([descriptor.pointers, descriptor.mode, descriptor.protectedSide] as unknown as JsonValue);
     const semantic = bySemanticKey.get(artifactId) ?? new Map<string, ProjectionDescriptor>(); const existing = semantic.get(semanticKey);
@@ -169,7 +171,7 @@ function descriptorsFor(manifest: Manifest): ProjectionPlan {
       add(edge.from, projectionKey("exposure", edge.id, check), { pointers: [check.exposurePointer], mode: "near-text", protectedSide: false }); add(edge.to, projectionKey("protected", edge.id, check), { pointers: [check.protectedPointer], mode: "near-text", protectedSide: true });
     }
   }
-  return { descriptors: output, overLimitArtifacts };
+  return { descriptors: output, overLimitArtifacts, overFanoutArtifacts };
 }
 
 function projectValue(record: JsonRecord, descriptor: ProjectionDescriptor, budget: ProjectionBudget): { projection?: ProjectionValue; issue?: { code: string; pointer: string | null } } {
@@ -217,6 +219,7 @@ async function loadArtifacts(manifest: Manifest, root: string, specs: ArtifactSp
   for (const spec of specs) {
     const artifactDescriptors = plan.descriptors.get(spec.id) ?? [];
     if (plan.overLimitArtifacts.has(spec.id)) { reasons.push(reason("semantic-descriptor-budget-exceeded", spec.id)); continue; }
+    if (plan.overFanoutArtifacts.has(spec.id)) { reasons.push(reason("projection-key-budget-exceeded", spec.id)); continue; }
     const remainingBytes = manifest.limits.maxTotalBytes - bytesRead; const remainingProjected = manifest.limits.maxProjectedBytes - projectedBytes; const remainingProjectionWork = manifest.limits.maxProjectionWorkBytes - projectionWorkBytes;
     if (remainingBytes <= 0 || remainingProjected <= 0 || remainingProjectionWork <= 0) { reasons.push(reason(remainingBytes <= 0 ? "total-byte-budget-exceeded" : remainingProjected <= 0 ? "projected-byte-budget-exceeded" : "projection-work-budget-exceeded", spec.id)); continue; }
     const result = await secureReadJsonlProjected<ProjectedRecord>(root, spec.path, { maxRecords: manifest.limits.maxRecordsPerFile, maxLineBytes: manifest.limits.maxLineBytes, maxFileBytes: remainingBytes, maxProjectedBytes: remainingProjected, maxProjectionWorkBytes: remainingProjectionWork }, (record, ordinal, budget) => {

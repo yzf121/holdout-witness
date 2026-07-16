@@ -94,11 +94,7 @@ function inspectSource(filePath, text) {
       if (calls.length === 0) fail(filePath, 1, "secure-io child_process import has no auditable execFileAsync calls");
       for (const call of calls) {
         const commandExpression = call[1]?.trim() ?? "";
-        const commandMatch = /^(?:"([^"]+)"|'([^']+)')$/u.exec(commandExpression);
-        const command = commandMatch?.[1] ?? commandMatch?.[2];
-        if (command !== "powershell.exe" && command !== "whoami.exe") {
-          fail(filePath, lineNumber(text, call.index), "secure-io subprocess executable must be the fixed powershell.exe or whoami.exe literal");
-        }
+        if (!/^windowsSystemExecutable\((?:"powershell\.exe"|"whoami\.exe")\)$/u.test(commandExpression)) fail(filePath, lineNumber(text, call.index), "secure-io subprocess executable must use the fixed absolute Windows system resolver");
       }
     }
   }

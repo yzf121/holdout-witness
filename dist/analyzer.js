@@ -13,6 +13,7 @@ function reason(code, artifactId = null, recordOrdinal = null, pointer = null) {
 function nowIso() { return new Date().toISOString(); }
 const MAX_NORMALIZED_CODE_POINTS = 16_384;
 const MAX_UNIQUE_SEMANTIC_DESCRIPTORS = 256;
+const MAX_PROJECTION_KEYS_PER_ARTIFACT = 256;
 const MAX_SINGLE_PROJECTION_BYTES = 4 * 1024 * 1024;
 function assertMonotonic(startedAt, finishedAt) {
     if (Date.parse(finishedAt) < Date.parse(startedAt))
@@ -42,8 +43,16 @@ function projectionKey(side, edgeId, check) { return `${side}:${edgeId}:${check.
 function descriptorsFor(manifest) {
     const output = new Map();
     const bySemanticKey = new Map();
+    const keyCounts = new Map();
     const overLimitArtifacts = new Set();
+    const overFanoutArtifacts = new Set();
     const add = (artifactId, key, descriptor) => {
+        const keyCount = (keyCounts.get(artifactId) ?? 0) + 1;
+        keyCounts.set(artifactId, keyCount);
+        if (keyCount > MAX_PROJECTION_KEYS_PER_ARTIFACT) {
+            overFanoutArtifacts.add(artifactId);
+            return;
+        }
         const current = output.get(artifactId) ?? [];
         const semanticKey = canonicalJson([descriptor.pointers, descriptor.mode, descriptor.protectedSide]);
         const semantic = bySemanticKey.get(artifactId) ?? new Map();
@@ -84,7 +93,7 @@ function descriptorsFor(manifest) {
                 add(edge.to, projectionKey("protected", edge.id, check), { pointers: [check.protectedPointer], mode: "near-text", protectedSide: true });
             }
         }
-    return { descriptors: output, overLimitArtifacts };
+    return { descriptors: output, overLimitArtifacts, overFanoutArtifacts };
 }
 function projectValue(record, descriptor, budget) {
     const values = [];
@@ -208,6 +217,10 @@ async function loadArtifacts(manifest, root, specs = manifest.artifacts) {
         const artifactDescriptors = plan.descriptors.get(spec.id) ?? [];
         if (plan.overLimitArtifacts.has(spec.id)) {
             reasons.push(reason("semantic-descriptor-budget-exceeded", spec.id));
+            continue;
+        }
+        if (plan.overFanoutArtifacts.has(spec.id)) {
+            reasons.push(reason("projection-key-budget-exceeded", spec.id));
             continue;
         }
         const remainingBytes = manifest.limits.maxTotalBytes - bytesRead;

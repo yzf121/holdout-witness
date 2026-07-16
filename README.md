@@ -7,7 +7,7 @@ The v2 contract separates two outputs that must not be confused:
 - A **private forensic report** contains finding coordinates, projected evidence, similarity scores, digests, subject metadata, resource accounting, baseline state, and waiver state. It is sensitive and stays inside the private environment.
 - A **controlled public attestation** contains only a closed ten-field allowlist and an Ed25519 witness signature. It does not contain findings, evidence, private identifiers, artifact or policy digests, record ordinals, JSON Pointers, baseline data, waiver data, or filesystem paths.
 
-The source repository contains a deliberately private forensic example under `reports/`; it is excluded from the npm package because it contains projected evidence. The npm package includes only the clean `examples/` inputs, schemas, public documentation, and the public verification key. The source repository's public attestation example can be verified with `examples/basic/witness-public.pem`.
+The source repository contains a deliberately private forensic example under `reports/`; it is excluded from the npm package because it contains projected evidence. The npm package includes both synthetic demo input sets under `examples/`: `clean` returns a complete pass, while `basic` deliberately contains blocking overlap. It also includes schemas, public documentation, and the public verification key. The source repository's public attestation example can be verified with `examples/basic/witness-public.pem`.
 
 Holdout Witness has zero network access, zero telemetry, and zero runtime dependencies. It uses Node.js built-ins only.
 
@@ -183,7 +183,7 @@ Every manifest supplies these ten limits:
 | `maxFindings` | 25,000 |
 | `maxEvidenceBytes` | 16,777,216 |
 
-The implementation also caps normalized values at 16,384 code points, unique semantic projection descriptors per artifact at 256, and one projection at 4 MiB. Any exceeded scan budget produces an incomplete private report with zero authoritative findings.
+The implementation also caps normalized values at 16,384 code points, unique semantic projection descriptors per artifact at 256, total projection check keys per artifact at 256, and one projection at 4 MiB. Any exceeded scan budget produces an incomplete private report with zero authoritative findings.
 
 ## Private file and state protection
 

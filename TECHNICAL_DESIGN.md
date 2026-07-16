@@ -80,7 +80,7 @@ If the filesystem cannot provide this hard-link create-only primitive, the opera
 
 ## Projection and detector semantics
 
-Projection descriptors are deduplicated by semantic definition per artifact, then shared across checks. The implementation caps unique semantic descriptors at 256 per artifact and one projection at 4 MiB.
+Projection descriptors are deduplicated by semantic definition per artifact, then shared across checks. The implementation caps unique semantic descriptors at 256 per artifact, total projection check keys at 256 per artifact, and one projection at 4 MiB.
 
 `text-v1` is exactly:
 

@@ -38,7 +38,7 @@ The implementation rejects symlink components, enforces realpath containment ben
 
 ### Resource exhaustion and partial coverage
 
-Ten manifest budgets cap files, records, line bytes, total bytes, projected bytes, projection work, comparison work, candidates, findings, and evidence bytes. Additional implementation caps limit parser depth/nodes, normalized code points, descriptor count, and single-projection size. Exceeding a budget yields an incomplete report with no authoritative findings and no publishable attestation.
+Ten manifest budgets cap files, records, line bytes, total bytes, projected bytes, projection work, comparison work, candidates, findings, and evidence bytes. Additional implementation caps limit parser depth/nodes, normalized code points, unique descriptor count, projection-key fan-out, and single-projection size. Exceeding a budget yields an incomplete report with no authoritative findings and no publishable attestation.
 
 ### Adaptive publication and selective outcome suppression
 
@@ -71,7 +71,7 @@ The v2 `text-v1` profile uses the Node.js runtime's NFKC, case conversion, and U
 - The claim is not globally unique across cloned, rolled-back, or separately administered state roots. There is no transparency log or remote consensus.
 - The tool does not prove that the manifest covers every possible exposure surface, that source data was honestly labeled, or that a public reference maps to the intended external dataset.
 - Public-key distribution, host hardening, backups, key rotation, clock integrity, code-signing, and CI identity are external controls.
-- Network filesystems, unusual reparse behavior, snapshots, rollback-capable storage, and filesystems without reliable hard-link/fsync/identity semantics may violate assumptions.
+- Network filesystems, unusual reparse behavior, snapshots, rollback-capable storage, and filesystems without reliable hard-link/fsync/identity semantics may violate assumptions. A malicious actor who can concurrently rename or replace writable ancestor directories is treated as inside the host/filesystem administration boundary; Node.js does not expose a portable directory-handle-relative `open-beneath` primitive.
 - Near-match is deterministic advisory triage, not semantic equivalence. Exact normalized equality also produces a `1000` advisory when configured length and threshold requirements are met.
 - Resource limits constrain work but do not guarantee a fixed wall-clock duration on all hardware.
 

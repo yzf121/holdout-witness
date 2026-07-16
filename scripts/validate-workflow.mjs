@@ -5,6 +5,10 @@ const root = path.resolve(import.meta.dirname, "..");
 const workflowPath = path.join(root, ".github", "workflows", "ci.yml");
 const text = await readFile(workflowPath, "utf8");
 const failures = [];
+const reviewedActionShas = new Map([
+  ["checkout", "9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0"],
+  ["setup-node", "820762786026740c76f36085b0efc47a31fe5020"],
+]);
 
 function fail(message) {
   failures.push(`.github/workflows/ci.yml: ${message}`);
@@ -43,6 +47,7 @@ for (const match of active.matchAll(/\buses:\s*actions\/(checkout|setup-node)@([
   requiredActions.set(action, (requiredActions.get(action) ?? 0) + 1);
   if (/^v\d+$/iu.test(reference)) fail(`actions/${action} must not use floating tag @${reference}`);
   if (!/^[a-f0-9]{40}$/iu.test(reference)) fail(`actions/${action} must be pinned to a 40-character commit SHA`);
+  if (reference.toLowerCase() !== reviewedActionShas.get(action)) fail(`actions/${action} must use the reviewed Node 24 runtime commit`);
 }
 for (const [action, count] of requiredActions) if (count === 0) fail(`actions/${action} is required`);
 

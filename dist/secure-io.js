@@ -17,8 +17,14 @@ export class SecureIoError extends Error {
 const execFileAsync = promisify(execFile);
 const MAX_CLAIM_DIRECTORY_ENTRIES = process.platform === "win32" ? 1024 : 10_000;
 let currentWindowsSid;
+function windowsSystemExecutable(name) {
+    const systemRoot = process.env.SystemRoot;
+    if (process.platform !== "win32" || systemRoot === undefined || !path.win32.isAbsolute(systemRoot))
+        throw new SecureIoError("windows-system-path-unavailable");
+    return name === "powershell.exe" ? path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", name) : path.win32.join(systemRoot, "System32", name);
+}
 async function windowsSid() {
-    currentWindowsSid ??= execFileAsync("whoami.exe", ["/user", "/fo", "csv", "/nh"], { windowsHide: true })
+    currentWindowsSid ??= execFileAsync(windowsSystemExecutable("whoami.exe"), ["/user", "/fo", "csv", "/nh"], { windowsHide: true, shell: false })
         .then(({ stdout }) => {
         const match = stdout.trim().match(/"(S-\d(?:-\d+)+)"\s*$/);
         if (match?.[1] === undefined)
@@ -67,7 +73,7 @@ async function verifyPrivateWindowsAcl(targetPath, sid, directory) {
     ].join(";");
     let acl;
     try {
-        const { stdout } = await execFileAsync("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath } });
+        const { stdout } = await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath } });
         acl = parseWindowsAcl(stdout.trim());
     }
     catch (error) {
@@ -113,7 +119,7 @@ async function hardenPrivatePath(targetPath, directory) {
             "Set-Acl -LiteralPath $targetPath -AclObject $acl",
             "}",
         ].join(";");
-        await execFileAsync("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
+        await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
     }
     catch {
         throw new SecureIoError("windows-acl-hardening-failed");

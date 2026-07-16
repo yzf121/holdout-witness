@@ -19,11 +19,17 @@ const execFileAsync = promisify(execFile);
 const MAX_CLAIM_DIRECTORY_ENTRIES = process.platform === "win32" ? 1024 : 10_000;
 let currentWindowsSid: Promise<string> | undefined;
 
+function windowsSystemExecutable(name: "powershell.exe" | "whoami.exe"): string {
+  const systemRoot = process.env.SystemRoot;
+  if (process.platform !== "win32" || systemRoot === undefined || !path.win32.isAbsolute(systemRoot)) throw new SecureIoError("windows-system-path-unavailable");
+  return name === "powershell.exe" ? path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", name) : path.win32.join(systemRoot, "System32", name);
+}
+
 interface WindowsAclRule { Sid: string; Type: string; FullControl: boolean; Inherited: boolean; InheritanceFlags: number; PropagationFlags: number }
 interface WindowsAcl { Owner: string; Protected: boolean; Rules: WindowsAclRule[] }
 
 async function windowsSid(): Promise<string> {
-  currentWindowsSid ??= execFileAsync("whoami.exe", ["/user", "/fo", "csv", "/nh"], { windowsHide: true })
+  currentWindowsSid ??= execFileAsync(windowsSystemExecutable("whoami.exe"), ["/user", "/fo", "csv", "/nh"], { windowsHide: true, shell: false })
     .then(({ stdout }) => {
       const match = stdout.trim().match(/"(S-\d(?:-\d+)+)"\s*$/);
       if (match?.[1] === undefined) throw new SecureIoError("windows-acl-unavailable");
@@ -63,7 +69,7 @@ async function verifyPrivateWindowsAcl(targetPath: string, sid: string, director
   ].join(";");
   let acl: WindowsAcl;
   try {
-    const { stdout } = await execFileAsync("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath } });
+    const { stdout } = await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath } });
     acl = parseWindowsAcl(stdout.trim());
   } catch (error) {
     if (error instanceof SecureIoError) throw error;
@@ -103,7 +109,7 @@ async function hardenPrivatePath(targetPath: string, directory: boolean): Promis
       "Set-Acl -LiteralPath $targetPath -AclObject $acl",
       "}",
     ].join(";");
-    await execFileAsync("powershell.exe", ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
+    await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
   } catch {
     throw new SecureIoError("windows-acl-hardening-failed");
   }
