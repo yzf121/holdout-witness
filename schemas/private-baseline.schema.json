@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/private-baseline.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parsePrivateBaseline runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 private baseline",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "sensitivity", "policyDigest", "subjectDigest", "protectedDigest", "scopeLockDigest", "findingFingerprints"],
+  "properties": {
+    "kind": { "const": "holdout-witness-private-baseline" },
+    "schemaVersion": { "const": "2.0.0" },
+    "sensitivity": { "const": "private-baseline" },
+    "policyDigest": { "$ref": "#/$defs/digest" },
+    "subjectDigest": { "$ref": "#/$defs/digest" },
+    "protectedDigest": { "$ref": "#/$defs/digest" },
+    "scopeLockDigest": { "$ref": "#/$defs/digest" },
+    "findingFingerprints": {
+      "type": "array",
+      "maxItems": 25000,
+      "uniqueItems": true,
+      "items": { "$ref": "#/$defs/fingerprint" }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "fingerprint": { "type": "string", "pattern": "^hwf2-[a-f0-9]{64}$" }
+  }
+}

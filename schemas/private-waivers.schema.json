@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/private-waivers.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parsePrivateWaivers runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 locally trusted private waiver set",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "sensitivity", "waivers"],
+  "properties": {
+    "kind": { "const": "holdout-witness-locally-trusted-private-waiver-set" },
+    "schemaVersion": { "const": "2.0.0" },
+    "sensitivity": { "const": "locally-trusted-private-waivers" },
+    "waivers": {
+      "type": "array",
+      "maxItems": 25000,
+      "items": { "$ref": "#/$defs/waiver" }
+    }
+  },
+  "$defs": {
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "fingerprint": { "type": "string", "pattern": "^hwf2-[a-f0-9]{64}$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "waiver": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["findingFingerprint", "subjectDigest", "policyDigest", "protectedDigest", "scopeLockDigest", "owner", "reason", "ticket", "createdAt", "expiresAt"],
+      "properties": {
+        "findingFingerprint": { "$ref": "#/$defs/fingerprint" },
+        "subjectDigest": { "$ref": "#/$defs/digest" },
+        "policyDigest": { "$ref": "#/$defs/digest" },
+        "protectedDigest": { "$ref": "#/$defs/digest" },
+        "scopeLockDigest": { "$ref": "#/$defs/digest" },
+        "owner": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "reason": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "ticket": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "createdAt": { "$ref": "#/$defs/timestamp" },
+        "expiresAt": { "$ref": "#/$defs/timestamp" }
+      }
+    }
+  }
+}

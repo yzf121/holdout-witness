@@ -1,0 +1,31 @@
+{
+  "kind": "holdout-witness-manifest",
+  "schemaVersion": "2.0.0",
+  "artifacts": [
+    { "id": "exposure", "role": "exposure", "path": "exposure.jsonl", "format": "jsonl" },
+    { "id": "protected", "role": "protected", "path": "protected.jsonl", "format": "jsonl" }
+  ],
+  "edges": [
+    {
+      "id": "training-to-holdout",
+      "from": "exposure",
+      "to": "protected",
+      "checks": [
+        { "id": "ids", "kind": "typed-id-overlap", "valueType": "string", "exposurePointer": "/id", "protectedPointer": "/id" },
+        { "id": "text", "kind": "normalized-overlap", "version": "text-v1", "exposurePointers": ["/text"], "protectedPointers": ["/text"] }
+      ]
+    }
+  ],
+  "limits": {
+    "maxFiles": 2,
+    "maxRecordsPerFile": 100,
+    "maxLineBytes": 4096,
+    "maxTotalBytes": 1048576,
+    "maxProjectedBytes": 1048576,
+    "maxProjectionWorkBytes": 1048576,
+    "maxComparisonWorkBytes": 1048576,
+    "maxCandidates": 10000,
+    "maxFindings": 100,
+    "maxEvidenceBytes": 1048576
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "holdout-witness-manifest",
+  "schemaVersion": "2.0.0",
+  "artifacts": [
+    { "id": "training-export", "role": "exposure", "path": "exposure.jsonl", "format": "jsonl" },
+    { "id": "private-holdout", "role": "protected", "path": "protected.jsonl", "format": "jsonl" }
+  ],
+  "edges": [
+    {
+      "id": "training-to-holdout",
+      "from": "training-export",
+      "to": "private-holdout",
+      "checks": [
+        { "id": "exact-question", "kind": "exact-projection", "exposurePointers": ["/question"], "protectedPointers": ["/prompt"] },
+        { "id": "normalized-question", "kind": "normalized-overlap", "version": "text-v1", "exposurePointers": ["/question"], "protectedPointers": ["/prompt"] },
+        { "id": "typed-example-id", "kind": "typed-id-overlap", "valueType": "string", "exposurePointer": "/id", "protectedPointer": "/caseId" },
+        { "id": "target-in-notes", "kind": "answer-leakage", "version": "text-v1", "exposureFieldPointer": "/notes", "protectedTargetPointer": "/answer" },
+        { "id": "near-question", "kind": "near-match", "version": "dice-bigram-v1", "thresholdPermille": 850, "minimumNormalizedLength": 8, "exposurePointer": "/question", "protectedPointer": "/prompt" }
+      ]
+    }
+  ],
+  "limits": {
+    "maxFiles": 2,
+    "maxRecordsPerFile": 1000,
+    "maxLineBytes": 65536,
+    "maxTotalBytes": 1048576,
+    "maxProjectedBytes": 1048576,
+    "maxProjectionWorkBytes": 2097152,
+    "maxComparisonWorkBytes": 2097152,
+    "maxCandidates": 100000,
+    "maxFindings": 1000,
+    "maxEvidenceBytes": 1048576
+  }
+}

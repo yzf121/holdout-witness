@@ -1,0 +1,70 @@
+{
+  "name": "holdout-witness",
+  "version": "2.0.0",
+  "description": "Offline holdout exposure scanning with private forensic reports and controlled Ed25519 attestations.",
+  "author": "yzf121",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yzf121/holdout-witness.git"
+  },
+  "homepage": "https://github.com/yzf121/holdout-witness#readme",
+  "bugs": {
+    "url": "https://github.com/yzf121/holdout-witness/issues"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "bin": {
+    "holdout-witness": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "schemas",
+    "docs",
+    "examples",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run --testTimeout=120000 --hookTimeout=120000",
+    "lint": "node scripts/lint-source.mjs",
+    "check:docs": "node scripts/validate-docs.mjs",
+    "check:schemas": "node scripts/validate-schemas.mjs",
+    "check:workflow": "node scripts/validate-workflow.mjs",
+    "check:package": "node scripts/validate-package.mjs",
+    "validate": "npm run clean && npm run lint && npm run typecheck && npm run build && npm test && npm run check:docs && npm run check:schemas && npm run check:workflow && npm run check:package",
+    "prepack": "npm run validate"
+  },
+  "keywords": [
+    "evaluation",
+    "holdout",
+    "data-leakage",
+    "benchmark",
+    "ci",
+    "private-ci",
+    "attestation",
+    "ed25519",
+    "forensics",
+    "jsonl"
+  ],
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "ajv": "^8.17.1",
+    "typescript": "^5.8.0",
+    "vitest": "^3.2.0"
+  }
+}

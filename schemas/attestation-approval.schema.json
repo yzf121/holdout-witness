@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/attestation-approval.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parseApproval runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 attestation approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "tool", "approvalId", "subjectId", "policyDigest", "subjectDigest", "protectedDigest", "scopeLockDigest", "claimNamespaceId", "publicScopeRef", "publicApprovalRef", "approvedAt", "expiresAt", "nonAdaptiveDeclared", "publishBothOutcomes", "signer", "signature"],
+  "properties": {
+    "kind": { "const": "holdout-witness-attestation-approval" },
+    "schemaVersion": { "const": "2.0.0" },
+    "tool": { "$ref": "#/$defs/tool" },
+    "approvalId": { "$ref": "#/$defs/opaque" },
+    "subjectId": { "$ref": "#/$defs/opaque" },
+    "policyDigest": { "$ref": "#/$defs/digest" },
+    "subjectDigest": { "$ref": "#/$defs/digest" },
+    "protectedDigest": { "$ref": "#/$defs/digest" },
+    "scopeLockDigest": { "$ref": "#/$defs/digest" },
+    "claimNamespaceId": { "$ref": "#/$defs/opaque" },
+    "publicScopeRef": { "$ref": "#/$defs/randomOpaque" },
+    "publicApprovalRef": { "$ref": "#/$defs/randomOpaque" },
+    "approvedAt": { "$ref": "#/$defs/timestamp" },
+    "expiresAt": { "$ref": "#/$defs/timestamp" },
+    "nonAdaptiveDeclared": { "const": true },
+    "publishBothOutcomes": { "const": true },
+    "signer": { "$ref": "#/$defs/signer" },
+    "signature": { "$ref": "#/$defs/signature" }
+  },
+  "$defs": {
+    "opaque": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "randomOpaque": { "type": "string", "minLength": 20, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "keyId": { "type": "string", "pattern": "^hwk1-[a-f0-9]{64}$" },
+    "signature": { "type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "tool": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "const": "Holdout Witness" }, "version": { "const": "2.0.0" } } },
+    "signer": { "type": "object", "additionalProperties": false, "required": ["keyId", "role", "algorithm"], "properties": { "keyId": { "$ref": "#/$defs/keyId" }, "role": { "const": "approval-authority" }, "algorithm": { "const": "Ed25519" } } }
+  }
+}

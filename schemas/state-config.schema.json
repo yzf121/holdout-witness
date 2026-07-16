@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/state-config.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parseStateConfig runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 private state config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "sensitivity", "claimNamespaceId", "witnessKeyId"],
+  "properties": {
+    "kind": { "const": "holdout-witness-state-config" },
+    "schemaVersion": { "const": "2.0.0" },
+    "sensitivity": { "const": "private-state-config" },
+    "claimNamespaceId": { "$ref": "#/$defs/opaque" },
+    "witnessKeyId": { "$ref": "#/$defs/keyId" }
+  },
+  "$defs": {
+    "opaque": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "keyId": { "type": "string", "pattern": "^hwk1-[a-f0-9]{64}$" }
+  }
+}

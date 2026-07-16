@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/controlled-attestation.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parseControlledAttestation runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 controlled public attestation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "tool", "publishedAt", "publicScopeRef", "publicApprovalRef", "verdict", "controls", "issuer", "signature"],
+  "properties": {
+    "kind": { "const": "holdout-witness-controlled-attestation" },
+    "schemaVersion": { "const": "2.0.0" },
+    "tool": { "$ref": "#/$defs/tool" },
+    "publishedAt": { "$ref": "#/$defs/timestamp" },
+    "publicScopeRef": { "$ref": "#/$defs/randomOpaque" },
+    "publicApprovalRef": { "$ref": "#/$defs/randomOpaque" },
+    "verdict": { "enum": ["pass", "fail"] },
+    "controls": { "$ref": "#/$defs/controls" },
+    "issuer": { "$ref": "#/$defs/issuer" },
+    "signature": { "$ref": "#/$defs/signature" }
+  },
+  "$defs": {
+    "randomOpaque": { "type": "string", "minLength": 20, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "keyId": { "type": "string", "pattern": "^hwk1-[a-f0-9]{64}$" },
+    "signature": { "type": "string", "minLength": 88, "maxLength": 88, "pattern": "^[A-Za-z0-9+/]{86}==$" },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "tool": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "const": "Holdout Witness" }, "version": { "const": "2.0.0" } } },
+    "controls": { "type": "object", "additionalProperties": false, "required": ["independentRescan", "baselineFree", "waiverFree", "privateEvidence", "namespaceClaimed"], "properties": { "independentRescan": { "const": true }, "baselineFree": { "const": true }, "waiverFree": { "const": true }, "privateEvidence": { "const": true }, "namespaceClaimed": { "const": true } } },
+    "issuer": { "type": "object", "additionalProperties": false, "required": ["keyId", "role", "algorithm"], "properties": { "keyId": { "$ref": "#/$defs/keyId" }, "role": { "const": "witness-issuer" }, "algorithm": { "const": "Ed25519" } } }
+  }
+}

@@ -1,0 +1,6 @@
+node_modules/
+*.tgz
+.validation-test.log
+.tmp-vitest-output.txt
+.vitest/
+coverage/

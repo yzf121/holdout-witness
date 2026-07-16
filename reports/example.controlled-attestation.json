@@ -1,0 +1,25 @@
+{
+  "kind": "holdout-witness-controlled-attestation",
+  "schemaVersion": "2.0.0",
+  "tool": {
+    "name": "Holdout Witness",
+    "version": "2.0.0"
+  },
+  "publishedAt": "2026-07-16T02:48:08.011Z",
+  "publicScopeRef": "scope-eajJB82tNlYW7EMaBCrKigAcA1L87IGs",
+  "publicApprovalRef": "approval-rz04KxOQv9YM0jzu4-4TvY9QukSC0ZXC",
+  "verdict": "fail",
+  "controls": {
+    "independentRescan": true,
+    "baselineFree": true,
+    "waiverFree": true,
+    "privateEvidence": true,
+    "namespaceClaimed": true
+  },
+  "issuer": {
+    "keyId": "hwk1-91a255a40992c5d2265ec6bdb12a048d981b5fd0125cc40b654170c680d27ce1",
+    "role": "witness-issuer",
+    "algorithm": "Ed25519"
+  },
+  "signature": "rQbPY+PCatkOw7B5VlgojIPVL2sW7MeRWKOzMYarcnuT6pzQ991ub0VEi7IG5S2gpveEVO3MRqRTjjQRfmeeDA=="
+}

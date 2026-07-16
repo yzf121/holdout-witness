@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/private-forensic-report.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parsePrivateReport runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 private forensic report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "sensitivity", "tool", "scanStartedAt", "scanFinishedAt", "scope", "completion", "outcome", "exitCode", "coverage", "resources", "baseline", "waivers", "decision", "incompleteReasons", "findings"],
+  "properties": {
+    "kind": { "const": "holdout-witness-private-forensic-report" },
+    "schemaVersion": { "const": "2.0.0" },
+    "sensitivity": { "const": "private-forensic" },
+    "tool": { "$ref": "#/$defs/tool" },
+    "scanStartedAt": { "$ref": "#/$defs/timestamp" },
+    "scanFinishedAt": { "$ref": "#/$defs/timestamp" },
+    "scope": { "$ref": "#/$defs/scope" },
+    "completion": { "enum": ["complete", "incomplete"] },
+    "outcome": { "enum": ["pass", "fail", "incomplete"] },
+    "exitCode": { "enum": [0, 1, 3] },
+    "coverage": { "$ref": "#/$defs/coverage" },
+    "resources": { "$ref": "#/$defs/resources" },
+    "baseline": { "$ref": "#/$defs/baseline" },
+    "waivers": { "$ref": "#/$defs/waivers" },
+    "decision": { "$ref": "#/$defs/decision" },
+    "incompleteReasons": { "type": "array", "items": { "$ref": "#/$defs/incompleteReason" } },
+    "findings": { "type": "array", "maxItems": 25000, "items": { "$ref": "#/$defs/finding" } }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z][a-z0-9-]*$" },
+    "opaque": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "fingerprint": { "type": "string", "pattern": "^hwf2-[a-f0-9]{64}$" },
+    "pointer": { "type": "string", "maxLength": 512, "pattern": "^(?:|/(?:[^~]|~[01])*(?:/(?:[^~]|~[01])*)*)$" },
+    "pointerArray": { "type": "array", "minItems": 1, "maxItems": 32, "uniqueItems": true, "items": { "$ref": "#/$defs/pointer" } },
+    "timestamp": { "type": "string", "format": "date-time", "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{3}Z$" },
+    "tool": { "type": "object", "additionalProperties": false, "required": ["name", "version"], "properties": { "name": { "const": "Holdout Witness" }, "version": { "const": "2.0.0" } } },
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["policyDigest", "subjectDigest", "protectedDigest", "scopeLockDigest", "subjectId", "frozen"],
+      "properties": { "policyDigest": { "$ref": "#/$defs/digest" }, "subjectDigest": { "$ref": "#/$defs/digest" }, "protectedDigest": { "$ref": "#/$defs/digest" }, "scopeLockDigest": { "$ref": "#/$defs/digest" }, "subjectId": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/opaque" }] }, "frozen": { "type": "boolean" } }
+    },
+    "coverage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifactsDeclared", "artifactsRead", "recordsRead", "eligibleCandidates", "candidatesEvaluated"],
+      "properties": { "artifactsDeclared": { "type": "integer", "minimum": 0, "maximum": 128 }, "artifactsRead": { "type": "integer", "minimum": 0, "maximum": 128 }, "recordsRead": { "type": "integer", "minimum": 0, "maximum": 32000000 }, "eligibleCandidates": { "type": "integer", "minimum": 0, "maximum": 2000000 }, "candidatesEvaluated": { "type": "integer", "minimum": 0, "maximum": 2000000 } }
+    },
+    "limits": {
+      "type": "object", "additionalProperties": false,
+      "required": ["maxFiles", "maxRecordsPerFile", "maxLineBytes", "maxTotalBytes", "maxProjectedBytes", "maxProjectionWorkBytes", "maxComparisonWorkBytes", "maxCandidates", "maxFindings", "maxEvidenceBytes"],
+      "properties": { "maxFiles": { "type": "integer", "minimum": 2, "maximum": 128 }, "maxRecordsPerFile": { "type": "integer", "minimum": 1, "maximum": 250000 }, "maxLineBytes": { "type": "integer", "minimum": 64, "maximum": 1048576 }, "maxTotalBytes": { "type": "integer", "minimum": 128, "maximum": 268435456 }, "maxProjectedBytes": { "type": "integer", "minimum": 1, "maximum": 67108864 }, "maxProjectionWorkBytes": { "type": "integer", "minimum": 1, "maximum": 134217728 }, "maxComparisonWorkBytes": { "type": "integer", "minimum": 1, "maximum": 134217728 }, "maxCandidates": { "type": "integer", "minimum": 1, "maximum": 2000000 }, "maxFindings": { "type": "integer", "minimum": 1, "maximum": 25000 }, "maxEvidenceBytes": { "type": "integer", "minimum": 1, "maximum": 16777216 } }
+    },
+    "resources": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bytesRead", "projectedBytes", "projectionWorkBytes", "comparisonWorkBytes", "evidenceBytes", "limits"],
+      "properties": { "bytesRead": { "type": "integer", "minimum": 0, "maximum": 268435456 }, "projectedBytes": { "type": "integer", "minimum": 0, "maximum": 67108864 }, "projectionWorkBytes": { "type": "integer", "minimum": 0, "maximum": 134217728 }, "comparisonWorkBytes": { "type": "integer", "minimum": 0, "maximum": 134217728 }, "evidenceBytes": { "type": "integer", "minimum": 0, "maximum": 16777216 }, "limits": { "$ref": "#/$defs/limits" } }
+    },
+    "baseline": {
+      "type": "object", "additionalProperties": false,
+      "required": ["used", "matchingScope", "new", "unchanged", "resolved"],
+      "properties": { "used": { "type": "boolean" }, "matchingScope": { "type": "boolean" }, "new": { "type": "integer", "minimum": 0, "maximum": 25000 }, "unchanged": { "type": "integer", "minimum": 0, "maximum": 25000 }, "resolved": { "type": "integer", "minimum": 0, "maximum": 25000 } }
+    },
+    "waivers": {
+      "type": "object", "additionalProperties": false,
+      "required": ["used", "applied", "expired", "unused"],
+      "properties": { "used": { "type": "boolean" }, "applied": { "type": "integer", "minimum": 0, "maximum": 25000 }, "expired": { "type": "integer", "minimum": 0, "maximum": 25000 }, "unused": { "type": "integer", "minimum": 0, "maximum": 25000 } }
+    },
+    "decision": {
+      "type": "object", "additionalProperties": false,
+      "required": ["blockingFindings", "advisoryFindings", "baselineIndependent", "authoritativeFindings", "attestationEligible"],
+      "properties": { "blockingFindings": { "type": "integer", "minimum": 0, "maximum": 25000 }, "advisoryFindings": { "type": "integer", "minimum": 0, "maximum": 25000 }, "baselineIndependent": { "const": true }, "authoritativeFindings": { "type": "boolean" }, "attestationEligible": { "type": "boolean" } }
+    },
+    "incompleteReason": {
+      "type": "object", "additionalProperties": false,
+      "required": ["code", "artifactId", "recordOrdinal", "pointer"],
+      "properties": { "code": { "type": "string", "minLength": 1, "maxLength": 128 }, "artifactId": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/id" }] }, "recordOrdinal": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 1, "maximum": 250000 }] }, "pointer": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/pointer" }] } }
+    },
+    "coordinates": {
+      "type": "object", "additionalProperties": false,
+      "required": ["artifactId", "recordOrdinal", "pointers"],
+      "properties": { "artifactId": { "$ref": "#/$defs/id" }, "recordOrdinal": { "type": "integer", "minimum": 1, "maximum": 250000 }, "pointers": { "$ref": "#/$defs/pointerArray" } }
+    },
+    "evidence": {
+      "type": "object", "additionalProperties": false,
+      "required": ["exposureProjection", "protectedProjection", "similarityPermille"],
+      "properties": { "exposureProjection": { "type": "array" }, "protectedProjection": { "type": "array" }, "similarityPermille": { "oneOf": [{ "type": "null" }, { "type": "integer", "minimum": 0, "maximum": 1000 }] } }
+    },
+    "finding": {
+      "type": "object", "additionalProperties": false,
+      "required": ["fingerprint", "ruleId", "edgeId", "checkId", "severity", "approximate", "exposure", "protected", "baselineStatus", "waived", "evidence"],
+      "properties": {
+        "fingerprint": { "$ref": "#/$defs/fingerprint" },
+        "ruleId": { "enum": ["exact-projection-overlap", "normalized-overlap-v1", "typed-id-overlap", "protected-target-in-exposure-field", "near-match-advisory-v1"] },
+        "edgeId": { "$ref": "#/$defs/id" },
+        "checkId": { "$ref": "#/$defs/id" },
+        "severity": { "enum": ["blocking", "advisory"] },
+        "approximate": { "type": "boolean" },
+        "exposure": { "$ref": "#/$defs/coordinates" },
+        "protected": { "$ref": "#/$defs/coordinates" },
+        "baselineStatus": { "enum": ["new", "unchanged"] },
+        "waived": { "type": "boolean" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      },
+      "allOf": [
+        { "if": { "properties": { "ruleId": { "const": "near-match-advisory-v1" } }, "required": ["ruleId"] }, "then": { "properties": { "severity": { "const": "advisory" }, "approximate": { "const": true }, "evidence": { "properties": { "similarityPermille": { "type": "integer", "minimum": 0, "maximum": 1000 } } } } } },
+        { "if": { "properties": { "ruleId": { "enum": ["exact-projection-overlap", "normalized-overlap-v1", "typed-id-overlap", "protected-target-in-exposure-field"] } }, "required": ["ruleId"] }, "then": { "properties": { "severity": { "const": "blocking" }, "approximate": { "const": false }, "evidence": { "properties": { "similarityPermille": { "type": "null" } } } } } }
+      ]
+    }
+  }
+}

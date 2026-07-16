@@ -1,0 +1,32 @@
+import { type ArtifactSnapshot, AttestationApproval, ControlledAttestation, Digest, FindingFingerprint, FindingRule, JsonValue, Manifest, PublicationClaim, ScopeLock, SubjectLock } from "./types.js";
+export declare function computePolicyDigest(manifest: Manifest): Digest;
+export declare function computeSubjectDigest(subjectId: string, snapshots: ArtifactSnapshot[]): Digest;
+export declare function computeProtectedDigest(snapshots: ArtifactSnapshot[]): Digest;
+export declare function computeScopeLockDigest(value: Omit<ScopeLock, "kind" | "schemaVersion" | "sensitivity" | "scopeLockDigest">): Digest;
+export declare function approvalSigningPayload(approval: Omit<AttestationApproval, "signature">): JsonValue;
+export declare function computeApprovalDigest(approval: AttestationApproval): Digest;
+export declare function attestationSigningPayload(attestation: Omit<ControlledAttestation, "signature">): JsonValue;
+export declare function computeAttestationDigest(attestation: ControlledAttestation): Digest;
+export declare function computeClaimKey(claimNamespaceId: string, approvalDigest: Digest): Digest;
+export declare function computeFindingFingerprint(value: {
+    subjectId: string | null;
+    policyDigest: Digest;
+    subjectDigest: Digest;
+    protectedDigest: Digest;
+    scopeLockDigest: Digest;
+    ruleId: FindingRule;
+    edgeId: string;
+    checkId: string;
+    exposureArtifactId: string;
+    exposureOrdinal: number;
+    exposurePointers: string[];
+    protectedArtifactId: string;
+    protectedOrdinal: number;
+    protectedPointers: string[];
+    exposureProjection: JsonValue[];
+    protectedProjection: JsonValue[];
+    similarityPermille: number | null;
+}): FindingFingerprint;
+export declare function claimSigningPayload(claim: Omit<PublicationClaim, "signature">): JsonValue;
+export declare function subjectLockMatches(left: SubjectLock, right: SubjectLock): boolean;
+//# sourceMappingURL=protocol.d.ts.map

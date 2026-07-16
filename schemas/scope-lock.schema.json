@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://holdout-witness.invalid/schemas/scope-lock.schema.json",
+  "$comment": "Structural editor and integration aid only. The shipped parseScopeLock runtime parser is authoritative for exact keys and semantic invariants.",
+  "title": "Holdout Witness v2 scope lock",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "schemaVersion", "sensitivity", "subjectId", "policyDigest", "subjectDigest", "protectedDigest", "scopeLockDigest", "exposureArtifacts", "protectedArtifacts"],
+  "properties": {
+    "kind": { "const": "holdout-witness-scope-lock" },
+    "schemaVersion": { "const": "2.0.0" },
+    "sensitivity": { "const": "private-scope-lock" },
+    "subjectId": { "$ref": "#/$defs/opaque" },
+    "policyDigest": { "$ref": "#/$defs/digest" },
+    "subjectDigest": { "$ref": "#/$defs/digest" },
+    "protectedDigest": { "$ref": "#/$defs/digest" },
+    "scopeLockDigest": { "$ref": "#/$defs/digest" },
+    "exposureArtifacts": { "$ref": "#/$defs/snapshots" },
+    "protectedArtifacts": { "$ref": "#/$defs/snapshots" }
+  },
+  "$defs": {
+    "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-z][a-z0-9-]*$" },
+    "opaque": { "type": "string", "minLength": 1, "maxLength": 160, "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$" },
+    "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+    "snapshots": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": { "$ref": "#/$defs/snapshot" }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["artifactId", "digest", "bytes", "records"],
+      "properties": {
+        "artifactId": { "$ref": "#/$defs/id" },
+        "digest": { "$ref": "#/$defs/digest" },
+        "bytes": { "type": "integer", "minimum": 0, "maximum": 268435456 },
+        "records": { "type": "integer", "minimum": 0, "maximum": 250000 }
+      }
+    }
+  }
+}

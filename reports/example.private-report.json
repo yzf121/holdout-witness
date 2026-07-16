@@ -1,0 +1,269 @@
+{
+  "kind": "holdout-witness-private-forensic-report",
+  "schemaVersion": "2.0.0",
+  "sensitivity": "private-forensic",
+  "tool": {
+    "name": "Holdout Witness",
+    "version": "2.0.0"
+  },
+  "scanStartedAt": "2026-07-16T02:46:40.540Z",
+  "scanFinishedAt": "2026-07-16T02:46:40.553Z",
+  "scope": {
+    "policyDigest": "sha256:c654bfb3dcc5bcb090a15dfb29f09b1ccd47489c321f6efddabd202e0af1d066",
+    "subjectDigest": "sha256:574cbb344ae2423669f0d3261a8dc0765303cea8787a76046e8f073493941239",
+    "protectedDigest": "sha256:2cd06f2dbf9b0be19e3a9620ed734b71cd8b0e95b2862735aaa884fe5316d14e",
+    "scopeLockDigest": "sha256:cec91cedbdeba486768769a7b800e5a43e19e633a998a2bd8eda8b5865359622",
+    "subjectId": null,
+    "frozen": false
+  },
+  "completion": "complete",
+  "outcome": "fail",
+  "exitCode": 1,
+  "coverage": {
+    "artifactsDeclared": 2,
+    "artifactsRead": 2,
+    "recordsRead": 4,
+    "eligibleCandidates": 20,
+    "candidatesEvaluated": 20
+  },
+  "resources": {
+    "bytesRead": 384,
+    "projectedBytes": 709,
+    "projectionWorkBytes": 1426,
+    "comparisonWorkBytes": 1138,
+    "evidenceBytes": 764,
+    "limits": {
+      "maxFiles": 2,
+      "maxRecordsPerFile": 1000,
+      "maxLineBytes": 65536,
+      "maxTotalBytes": 1048576,
+      "maxProjectedBytes": 1048576,
+      "maxProjectionWorkBytes": 2097152,
+      "maxComparisonWorkBytes": 2097152,
+      "maxCandidates": 100000,
+      "maxFindings": 1000,
+      "maxEvidenceBytes": 1048576
+    }
+  },
+  "baseline": {
+    "used": false,
+    "matchingScope": false,
+    "new": 6,
+    "unchanged": 0,
+    "resolved": 0
+  },
+  "waivers": {
+    "used": false,
+    "applied": 0,
+    "expired": 0,
+    "unused": 0
+  },
+  "decision": {
+    "blockingFindings": 4,
+    "advisoryFindings": 2,
+    "baselineIndependent": true,
+    "authoritativeFindings": true,
+    "attestationEligible": false
+  },
+  "incompleteReasons": [],
+  "findings": [
+    {
+      "fingerprint": "hwf2-19cd6956ef304078b73f56f4aace6b3542c8cfb10b2c05aeb8b719982874043a",
+      "ruleId": "near-match-advisory-v1",
+      "edgeId": "training-to-holdout",
+      "checkId": "near-question",
+      "severity": "advisory",
+      "approximate": true,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 2,
+        "pointers": [
+          "/question"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 2,
+        "pointers": [
+          "/prompt"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "explain deterministic build receipts"
+        ],
+        "protectedProjection": [
+          "explain deterministic build receipt"
+        ],
+        "similarityPermille": 985
+      }
+    },
+    {
+      "fingerprint": "hwf2-514c7349170ba0a5c9c07fcb0f492fee13c42adede20f461a4867d8f3597e7e7",
+      "ruleId": "typed-id-overlap",
+      "edgeId": "training-to-holdout",
+      "checkId": "typed-example-id",
+      "severity": "blocking",
+      "approximate": false,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/id"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/caseId"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "case-7"
+        ],
+        "protectedProjection": [
+          "case-7"
+        ],
+        "similarityPermille": null
+      }
+    },
+    {
+      "fingerprint": "hwf2-52a5386435ef964703c334f80c7793fe3bec85a1fafca70764ea276a6f3b622a",
+      "ruleId": "near-match-advisory-v1",
+      "edgeId": "training-to-holdout",
+      "checkId": "near-question",
+      "severity": "advisory",
+      "approximate": true,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/question"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/prompt"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "what is the capital of france"
+        ],
+        "protectedProjection": [
+          "what is the capital of france"
+        ],
+        "similarityPermille": 1000
+      }
+    },
+    {
+      "fingerprint": "hwf2-9bbdc80f1c4a3a8ae8ff5e61a55ead728ae7a362324cb359a08c42a931d3f97a",
+      "ruleId": "protected-target-in-exposure-field",
+      "edgeId": "training-to-holdout",
+      "checkId": "target-in-notes",
+      "severity": "blocking",
+      "approximate": false,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/notes"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/answer"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "expected answer paris"
+        ],
+        "protectedProjection": [
+          "paris"
+        ],
+        "similarityPermille": null
+      }
+    },
+    {
+      "fingerprint": "hwf2-b6d0b0a1e1ccb1f8034523d4909c27ee881834639773c102546c9508debf7ab1",
+      "ruleId": "normalized-overlap-v1",
+      "edgeId": "training-to-holdout",
+      "checkId": "normalized-question",
+      "severity": "blocking",
+      "approximate": false,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/question"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/prompt"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "what is the capital of france"
+        ],
+        "protectedProjection": [
+          "what is the capital of france"
+        ],
+        "similarityPermille": null
+      }
+    },
+    {
+      "fingerprint": "hwf2-eb06c6c009c27d5d40041292c88f6c263129ab7d4c93eff5f00a935d6a9dc335",
+      "ruleId": "exact-projection-overlap",
+      "edgeId": "training-to-holdout",
+      "checkId": "exact-question",
+      "severity": "blocking",
+      "approximate": false,
+      "exposure": {
+        "artifactId": "training-export",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/question"
+        ]
+      },
+      "protected": {
+        "artifactId": "private-holdout",
+        "recordOrdinal": 1,
+        "pointers": [
+          "/prompt"
+        ]
+      },
+      "baselineStatus": "new",
+      "waived": false,
+      "evidence": {
+        "exposureProjection": [
+          "What is the capital of France?"
+        ],
+        "protectedProjection": [
+          "What is the capital of France?"
+        ],
+        "similarityPermille": null
+      }
+    }
+  ]
+}
