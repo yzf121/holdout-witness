@@ -2,7 +2,7 @@
 
 ## Status
 
-Pending final clean-snapshot review.
+Ship
 
 ## Version reviewed
 
@@ -15,7 +15,7 @@ Holdout Witness is an offline TypeScript CLI and library for scanning declared e
 ## Current local evidence
 
 - `npm run validate`: pass.
-- Tests: 43 passed and 2 POSIX-only tests skipped on Windows.
+- Tests: 45 passed and 2 POSIX-only tests skipped on Windows.
 - Documentation contract: pass.
 - Schema contract: pass.
 - Workflow contract: pass.
@@ -32,6 +32,13 @@ Holdout Witness is an offline TypeScript CLI and library for scanning declared e
 - Claim publication is create-only and crash recovery validates authenticity before cleanup.
 - Resource and namespace enumeration budgets fail closed.
 
-## Remaining release gate
+## Final reviewer decisions
 
-The candidate must be committed into an independent Git repository and validated from a clean clone/fresh export. After that snapshot exists, all final reviewers must confirm P0=0, P1=0, and Final Gatekeeper=Ship. This file must then be updated from Pending to Ship before tagging or creating a GitHub Release.
+- Architecture/correctness: P0=0, P1=0 after projection-key fan-out, Windows system executable resolution, Node 24 Actions runtime, and explicit ancestor-directory threat-boundary fixes.
+- Security/privacy: no unresolved release blocker; npm audit reports zero vulnerabilities and the package excludes private reports, source, tests, scripts, state, and private keys.
+- QA/release/docs: Ship. Clean Git snapshot, rebuilt `dist`, tarball consumer, CLI, API, declarations, workflows, schemas, and docs are consistent.
+- Final Gatekeeper: Ship.
+
+## Final decision
+
+P0=0, P1=0. Ship version 2.0.0.

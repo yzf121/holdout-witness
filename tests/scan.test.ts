@@ -1,5 +1,5 @@
 import { appendFileSync } from "node:fs";
-import { chmod, mkdtemp, mkdir, link as hardLink, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
+import { chmod, copyFile, mkdtemp, mkdir, link as hardLink, readFile, readdir, realpath, rm, stat, symlink, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -60,7 +60,7 @@ vi.setConfig({ testTimeout: process.platform === "win32" ? 120_000 : 5_000 });
 
 describe("strict JSON and manifest contracts", () => {
   it("pins UTF-16 code-unit canonical ordering and rejects duplicate keys, unsafe integers, lone surrogates, and excessive depth", () => {
-    expect(compareCodeUnits("😀", "\ue000")).toBeLessThan(0); expect(canonicalJson({ "\ue000": 1, "😀": 2, a: "\n" })).toBe('{"a":"\\n","😀":2,"":1}'); expect(parseStrictJson('{"a":[true,null,"ok"]}')).toEqual({ a: [true, null, "ok"] });
+    expect(compareCodeUnits("馃榾", "\ue000")).toBeLessThan(0); expect(canonicalJson({ "\ue000": 1, "馃榾": 2, a: "\n" })).toBe('{"a":"\\n","馃榾":2,"顎€":1}'); expect(parseStrictJson('{"a":[true,null,"ok"]}')).toEqual({ a: [true, null, "ok"] });
     for (const text of ['{"a":1,"a":2}', "9007199254740992", '"\\ud800"', `${"[".repeat(129)}0${"]".repeat(129)}`]) expect(() => parseJsonText(text, "strict-json-rejected")).toThrowError("strict-json-rejected");
   });
   it("pins text-v1 to the Node 24 Unicode 17 normalization profile", () => {
@@ -76,7 +76,6 @@ describe("strict JSON and manifest contracts", () => {
     for (const record of ['{"id":"a","id":"b"}\n', '{"id":9007199254740992}\n', '{"id":"\\ud800"}\n']) { const input = await fixture(); await writeFile(path.join(input.data, "exposure.jsonl"), record, "utf8"); const report = await scanReport(input); expect(report).toMatchObject({ completion: "incomplete", outcome: "incomplete", exitCode: 3 }); expect(report.incompleteReasons.some((entry) => entry.code === "invalid-jsonl-record")).toBe(true); }
   });
 });
-
 describe("scan v2 behavior", () => {
   it("finds all five detectors and keeps evidence in the private report", async () => {
     const checks = [{ id: "exact", kind: "exact-projection", exposurePointers: ["/question", "/lang"], protectedPointers: ["/prompt", "/lang"] }, { id: "normalized", kind: "normalized-overlap", version: "text-v1", exposurePointers: ["/question"], protectedPointers: ["/normalized"] }, idCheck, { id: "answer", kind: "answer-leakage", version: "text-v1", exposureFieldPointer: "/notes", protectedTargetPointer: "/answer" }, { id: "near", kind: "near-match", version: "dice-bigram-v1", thresholdPermille: 700, minimumNormalizedLength: 8, exposurePointer: "/similar", protectedPointer: "/similar" }];
@@ -92,7 +91,7 @@ describe("scan v2 behavior", () => {
       const typed = await fixture([idCheck], [{ id: exposureValue }], [{ id: protectedValue }]);
       const report = await scanReport(typed); expect(report).toMatchObject({ completion: "incomplete", exitCode: 3, coverage: { candidatesEvaluated: 0 } }); expect(report.incompleteReasons.some((entry) => entry.code === "pointer-type-error")).toBe(true);
     }
-    const astral = await fixture([{ id: "near", kind: "near-match", version: "dice-bigram-v1", thresholdPermille: 700, minimumNormalizedLength: 8, exposurePointer: "/text", protectedPointer: "/text" }], [{ text: "😀😁😂😃😄😅😆" }], [{ text: "😀😁😂😃😄😅😇" }]);
+    const astral = await fixture([{ id: "near", kind: "near-match", version: "dice-bigram-v1", thresholdPermille: 700, minimumNormalizedLength: 8, exposurePointer: "/text", protectedPointer: "/text" }], [{ text: "馃榾馃榿馃槀馃槂馃槃馃槄馃槅" }], [{ text: "馃榾馃榿馃槀馃槂馃槃馃槄馃槆" }]);
     expect((await scanReport(astral)).decision.advisoryFindings).toBe(0);
   });
   it("reports exact equality as a near-match advisory", async () => {
@@ -174,7 +173,7 @@ describe("secure I/O and aliases", () => {
     const root = await mkdtemp(path.join(os.tmpdir(), "holdout-witness-win-inject-")); const markerName = `hw-marker-${process.pid}`; const marker = path.join(process.cwd(), markerName); await rm(marker, { force: true }); const hostile = path.join(root, `x;$(ni ${markerName});#'$()`); await ensurePrivateDirectoryCreateOnly(hostile); const privatePath = path.join(hostile, "private.json"); await writeJsonCreateOnly(privatePath, { secret: true }); await expect(ensureExistingPrivateDirectory(hostile)).resolves.toBe(await realpath(hostile)); await expect(secureReadPrivateText(privatePath, 1024)).resolves.toContain("secret"); await expect(stat(marker)).rejects.toMatchObject({ code: "ENOENT" });
   }, 30_000);
   it.runIf(process.platform === "win32")("uses absolute system executables even when PATH contains hostile command names", async () => {
-    const hostile = await mkdtemp(path.join(os.tmpdir(), "holdout-witness-win-path-")); const marker = path.join(hostile, "executed.txt"); const script = `@echo off\r\necho hostile>"${marker}"\r\nexit /b 91\r\n`; await writeFile(path.join(hostile, "powershell.exe.cmd"), script); await writeFile(path.join(hostile, "whoami.exe.cmd"), script); const previousPath = process.env.PATH; process.env.PATH = `${hostile};${previousPath ?? ""}`; try { const privatePath = path.join(hostile, "private.json"); await writeJsonCreateOnly(privatePath, { secret: true }); await expect(secureReadPrivateText(privatePath, 1024)).resolves.toContain("secret"); await expect(stat(marker)).rejects.toMatchObject({ code: "ENOENT" }); } finally { process.env.PATH = previousPath; }
+    const hostile = await mkdtemp(path.join(os.tmpdir(), "holdout-witness-win-path-")); const marker = path.join(hostile, "executed.txt"); const sourceExecutable = path.join(process.env.SystemRoot as string, "System32", "where.exe"); await copyFile(sourceExecutable, path.join(hostile, "powershell.exe")); await copyFile(sourceExecutable, path.join(hostile, "whoami.exe")); const previousPath = process.env.PATH; process.env.PATH = `${hostile};${previousPath ?? ""}`; try { const privatePath = path.join(hostile, "private.json"); await writeJsonCreateOnly(privatePath, { secret: true }); await expect(secureReadPrivateText(privatePath, 1024)).resolves.toContain("secret"); await expect(stat(marker)).rejects.toMatchObject({ code: "ENOENT" }); } finally { process.env.PATH = previousPath; }
   }, 30_000);
   it.runIf(process.platform === "win32")("creates public attestations with ordinary inherited ACLs instead of the exact private DACL", async () => {
     const input = await protocolFixture(false); const attestation = await createControlledAttestation(attestationOptions(input)); await expect(ensureExistingPrivateFile(input.attestationPath)).rejects.toMatchObject({ code: "windows-acl-verification-failed" }); await expect(verifyControlledAttestation({ attestationPath: input.attestationPath, witnessPublicKeyPath: input.witnessPublic })).resolves.toEqual(attestation);

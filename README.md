@@ -72,8 +72,8 @@ jobs:
 	holdout-exposure:
 		runs-on: ubuntu-latest
 		steps:
-			- uses: actions/checkout@v4
-			- uses: actions/setup-node@v4
+			- uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+			- uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
 				with:
 					node-version: 24
 					cache: npm
@@ -83,7 +83,7 @@ jobs:
 				run: node dist/cli.js scan --manifest path/to/private-ci/holdout-witness.json --quiet
 ```
 
-Pin third-party actions to full commit SHAs in production. If a private report is needed for incident triage, write it only into access-controlled runner storage and delete it after review.
+The example pins reviewed Node 24 action releases to full commit SHAs. If a private report is needed for incident triage, write it only into access-controlled runner storage and delete it after review.
 
 ## Complete v2 workflow
 

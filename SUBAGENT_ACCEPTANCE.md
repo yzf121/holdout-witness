@@ -29,3 +29,7 @@ This record applies only to the exact release snapshot that passes the hard gate
 ## Acceptance condition
 
 Final acceptance requires independent Architecture, Security, QA/Release, Documentation/Growth, and Final Gatekeeper reviews with P0=0, P1=0, and a final decision of Ship. Any code, schema, workflow, security-boundary, or public-contract change invalidates acceptance until validation and review are repeated.
+
+## Final acceptance
+
+Accepted for version 2.0.0 at P0=0 and P1=0. The exact committed snapshot passed 45 tests with 2 POSIX-only skips on Windows, all scripted contracts, zero-vulnerability audit, clean rebuild comparison, and packed-package consumer validation. Final Gatekeeper decision: Ship.

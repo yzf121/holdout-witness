@@ -39,7 +39,7 @@ Bound crash-residual sibling enumeration to a platform-aware entry budget, added
 ## Current validation evidence
 
 - `npm run validate`: pass.
-- Tests: 43 passed, 2 POSIX-only tests skipped on Windows.
+- Tests: 45 passed, 2 POSIX-only tests skipped on Windows.
 - Documentation, schema, workflow, and packed-package contracts: pass.
 - VS Code diagnostics: no errors.
-- Remaining release work: create and verify an independent clean Git snapshot, then obtain final Ship reviews and publish.
+- Independent clean Git snapshot, rebuild comparison, package consumer checks, and final Ship reviews are complete. Remaining work is GitHub push, hosted CI, tag, and release creation.
