@@ -65,9 +65,8 @@ async function verifyPrivateWindowsAcl(targetPath, sid, directory) {
     const script = [
         "& {",
         "$ErrorActionPreference='Stop'",
-        "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop",
         "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
-        "$acl=Get-Acl -LiteralPath $targetPath",
+        `$acl=[System.IO.${directory ? "Directory" : "File"}]::GetAccessControl($targetPath)`,
         "$rules=@($acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]) | ForEach-Object { [pscustomobject]@{ Sid=$_.IdentityReference.Value; Type=$_.AccessControlType.ToString(); FullControl=($_.FileSystemRights -eq [System.Security.AccessControl.FileSystemRights]::FullControl); Inherited=$_.IsInherited; InheritanceFlags=[int]$_.InheritanceFlags; PropagationFlags=[int]$_.PropagationFlags } })",
         "[pscustomobject]@{ Owner=$acl.GetOwner([System.Security.Principal.SecurityIdentifier]).Value; Protected=$acl.AreAccessRulesProtected; Rules=$rules } | ConvertTo-Json -Depth 5 -Compress",
         "}",
@@ -105,10 +104,9 @@ async function hardenPrivatePath(targetPath, directory) {
         const script = [
             "& {",
             "$ErrorActionPreference='Stop'",
-            "Import-Module Microsoft.PowerShell.Security -ErrorAction Stop",
             "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
             "$ownerSid=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_OWNER_SID','Process')",
-            "$acl=Get-Acl -LiteralPath $targetPath",
+            `$acl=[System.IO.${directory ? "Directory" : "File"}]::GetAccessControl($targetPath)`,
             "$acl.SetAccessRuleProtection($true,$false)",
             "$existing=@($acl.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]))",
             "foreach($rule in $existing) { $acl.RemoveAccessRuleSpecific($rule) }",
@@ -119,16 +117,12 @@ async function hardenPrivatePath(targetPath, directory) {
             "$rule=New-Object System.Security.AccessControl.FileSystemAccessRule($identity,[System.Security.AccessControl.FileSystemRights]::FullControl,$inheritance,$propagation,[System.Security.AccessControl.AccessControlType]::Allow)",
             "$acl.AddAccessRule($rule)",
             "}",
-            "Set-Acl -LiteralPath $targetPath -AclObject $acl",
+            `[System.IO.${directory ? "Directory" : "File"}]::SetAccessControl($targetPath,$acl)`,
             "}",
         ].join(";");
         await execFileAsync(windowsSystemExecutable("powershell.exe"), ["-NoLogo", "-NoProfile", "-NonInteractive", "-Command", script], { windowsHide: true, shell: false, env: { ...process.env, HOLDOUT_WITNESS_TARGET_PATH: targetPath, HOLDOUT_WITNESS_OWNER_SID: sid } });
     }
-    catch (error) {
-        if (process.env.HOLDOUT_WITNESS_DEBUG_ACL === "1") {
-            const candidate = error;
-            console.error(JSON.stringify({ stage: "windows-acl-hardening", code: candidate.code, message: candidate.message, stderr: candidate.stderr, stdout: candidate.stdout }));
-        }
+    catch {
         throw new SecureIoError("windows-acl-hardening-failed");
     }
     await verifyPrivateWindowsPath(targetPath, directory, sid);
