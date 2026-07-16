@@ -19,7 +19,7 @@ const execFileAsync = promisify(execFile);
 const MAX_CLAIM_DIRECTORY_ENTRIES = process.platform === "win32" ? 1024 : 10_000;
 let currentWindowsSid: Promise<string> | undefined;
 
-function windowsSystemExecutable(name: "powershell.exe" | "whoami.exe"): string {
+function windowsSystemExecutable(name: "icacls.exe" | "powershell.exe" | "whoami.exe"): string {
   const systemRoot = process.env.SystemRoot;
   if (process.platform !== "win32" || systemRoot === undefined || !path.win32.isAbsolute(systemRoot)) throw new SecureIoError("windows-system-path-unavailable");
   return name === "powershell.exe" ? path.win32.join(systemRoot, "System32", "WindowsPowerShell", "v1.0", name) : path.win32.join(systemRoot, "System32", name);
@@ -90,15 +90,16 @@ async function hardenPrivatePath(targetPath: string, directory: boolean): Promis
   const sid = await windowsSid();
   const inheritance = directory ? "[System.Security.AccessControl.InheritanceFlags]'ObjectInherit,ContainerInherit'" : "[System.Security.AccessControl.InheritanceFlags]::None";
   try {
+    await execFileAsync(windowsSystemExecutable("icacls.exe"), [targetPath, "/setowner", `*${sid}`, "/C", "/Q"], { windowsHide: true, shell: false });
     const script = [
       "& {",
       "$ErrorActionPreference='Stop'",
       "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
       "$ownerSid=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_OWNER_SID','Process')",
-      `$acl=New-Object System.Security.AccessControl.${directory ? "DirectorySecurity" : "FileSecurity"}`,
-      "$owner=New-Object System.Security.Principal.SecurityIdentifier($ownerSid)",
-      "$acl.SetOwner($owner)",
+      "$acl=Get-Acl -LiteralPath $targetPath",
       "$acl.SetAccessRuleProtection($true,$false)",
+      "$existing=@($acl.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]))",
+      "foreach($rule in $existing) { $acl.RemoveAccessRuleSpecific($rule) }",
       `$inheritance=${inheritance}`,
       "$propagation=[System.Security.AccessControl.PropagationFlags]::None",
       "foreach($ruleSid in @($ownerSid,'S-1-5-18','S-1-5-32-544')) {",

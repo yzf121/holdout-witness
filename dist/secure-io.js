@@ -100,15 +100,16 @@ async function hardenPrivatePath(targetPath, directory) {
     const sid = await windowsSid();
     const inheritance = directory ? "[System.Security.AccessControl.InheritanceFlags]'ObjectInherit,ContainerInherit'" : "[System.Security.AccessControl.InheritanceFlags]::None";
     try {
+        await execFileAsync(windowsSystemExecutable("icacls.exe"), [targetPath, "/setowner", `*${sid}`, "/C", "/Q"], { windowsHide: true, shell: false });
         const script = [
             "& {",
             "$ErrorActionPreference='Stop'",
             "$targetPath=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_TARGET_PATH','Process')",
             "$ownerSid=[Environment]::GetEnvironmentVariable('HOLDOUT_WITNESS_OWNER_SID','Process')",
-            `$acl=New-Object System.Security.AccessControl.${directory ? "DirectorySecurity" : "FileSecurity"}`,
-            "$owner=New-Object System.Security.Principal.SecurityIdentifier($ownerSid)",
-            "$acl.SetOwner($owner)",
+            "$acl=Get-Acl -LiteralPath $targetPath",
             "$acl.SetAccessRuleProtection($true,$false)",
+            "$existing=@($acl.GetAccessRules($true,$false,[System.Security.Principal.SecurityIdentifier]))",
+            "foreach($rule in $existing) { $acl.RemoveAccessRuleSpecific($rule) }",
             `$inheritance=${inheritance}`,
             "$propagation=[System.Security.AccessControl.PropagationFlags]::None",
             "foreach($ruleSid in @($ownerSid,'S-1-5-18','S-1-5-32-544')) {",
